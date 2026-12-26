@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planète Animale</title>
+  <style>
+    :root {
+      --bg: #081018;
+      --panel: #101b28;
+      --panel-2: #17273a;
+      --text: #f3f7fb;
+      --muted: #9eb0c4;
+      --accent: #f0b955;
+      --accent-2: #38bdf8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #132437, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 18px 10px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 18px 40px;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+    input, select, button {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      font-size: 1rem;
+      color: var(--text);
+      background: var(--panel-2);
+    }
+    button {
+      background: var(--accent);
+      color: #10161d;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .result-grid { grid-template-columns: 1fr; }
+    }
+    .media img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: none;
+      background: #0b131d;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: rgba(240, 185, 85, 0.16);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .extract {
+      line-height: 1.65;
+      color: #dbe6f2;
+      margin: 10px 0 14px;
+    }
+    .subtitles {
+      background: #09111a;
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      color: #e6eef7;
+    }
+    .subtitles small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    a.link-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      color: var(--accent-2);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌍 Planète Animale</h1>
+    <p class="subtitle">Documentaire interactif — 13 groupes taxonomiques, recherche multilingue Wikipédia &amp; sous-titres FR (VTT).</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="controls">
+        <input id="queryInput" type="text" placeholder="Rechercher un animal (ex. Jaguar, Orque, Axolotl)..." />
+        <select id="langSelect" aria-label="Langue Wikipédia">
+          <option value="fr" selected>FR</option>
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="de">DE</option>
+          <option value="ja">JA</option>
+        </select>
+        <button id="searchBtn" type="button">Explorer</button>
+      </div>
+      <div id="groupsBar" class="groups" aria-label="Groupes taxonomiques"></div>
+    </section>
+
+    <section class="card result-grid">
+      <div>
+        <span id="groupBadge" class="badge">Mammifères</span>
+        <h2 id="title" style="margin: 0 0 6px;">Chargement...</h2>
+        <p id="desc" style="margin: 0; color: var(--muted);"></p>
+        <p id="extract" class="extract"></p>
+
+        <div class="subtitles">
+          <small>Piste sous-titres FR (WebVTT)</small>
+          <div id="vttCue">Initialisation de la narration...</div>
+        </div>
+
+        <div class="actions">
+          <button id="voiceBtn" class="secondary" type="button">🔊 Lire narration FR</button>
+          <button id="vttBtn" class="secondary" type="button">⬇ Télécharger .vtt</button>
+          <a id="wikiLink" class="link-btn" href="#" target="_blank" rel="noopener">Ouvrir Wikipédia ↗</a>
+        </div>
+      </div>
+
+      <div class="media">
+        <img id="photo" alt="Illustration animale" />
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TAXA = [
+      { label: "Mammifères", sample: "Lion" },
+      { label: "Oiseaux", sample: "Pygargue à tête blanche" },
+      { label: "Reptiles", sample: "Caméléon" },
+      { label: "Amphibiens", sample: "Axolotl" },
+      { label: "Poissons", sample: "Requin-baleine" },
+      { label: "Insectes", sample: "Monarque (papillon)" },
+      { label: "Arachnides", sample: "Mygale" },
+      { label: "Crustacés", sample: "Crabe royal" },
+      { label: "Mollusques", sample: "Pieuvre" },
+      { label: "Céphalopodes", sample: "Seiche" },
+      { label: "Cnidaires", sample: "Méduse" },
+      { label: "Échinodermes", sample: "Étoile de mer" },
+      { label: "Spongiaires", sample: "Éponge" }
+    ];
+
+    let currentGroup = TAXA[0].label;
+    let lastPayload = { title: "", extract: "" };
+
+    const groupsBar = document.getElementById("groupsBar");
+    const queryInput = document.getElementById("queryInput");
+    const langSelect = document.getElementById("langSelect");
+    const searchBtn = document.getElementById("searchBtn");
+
+    function renderGroups() {
+      groupsBar.innerHTML = "";
+      TAXA.forEach((t) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (t.label === currentGroup ? " active" : "");
+        btn.textContent = t.label;
+        btn.addEventListener("click", () => {
+          currentGroup = t.label;
+          queryInput.value = t.sample;
+          renderGroups();
+          fetchAnimal(t.sample);
+        });
+        groupsBar.appendChild(btn);
+      });
+    }
+
+    function buildVTT(title, text) {
+      const clean = (text || "Aucune description disponible.").replace(/\s+/g, " ").trim();
+      const chunks = clean.match(/.{1,110}(\s|$)/g) || [clean];
+      let vtt = "WEBVTT\n\n";
+      chunks.slice(0, 6).forEach((line, i) => {
+        const start = String(i * 4).padStart(2, "0");
+        const end = String(i * 4 + 4).padStart(2, "0");
+        vtt += `00:00:${start}.000 --> 00:00:${end}.000\n[${title}] ${line.trim()}\n\n`;
+      });
+      return vtt.trim();
+    }
+
+    async function fetchAnimal(rawQuery) {
+      const lang = langSelect.value || "fr";
+      const term = (rawQuery || queryInput.value || "Lion").trim();
+      document.getElementById("groupBadge").textContent = currentGroup;
+      document.getElementById("title").textContent = "Recherche...";
+      document.getElementById("extract").textContent = "";
+
+      try {
+        const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Introuvable");
+        const data = await res.json();
+
+        lastPayload = {
+          title: data.title || term,
+          extract: data.extract || "Aucun résumé disponible."
+        };
+
+        document.getElementById("title").textContent = lastPayload.title;
+        document.getElementById("desc").textContent = data.description || "";
+        document.getElementById("extract").textContent = lastPayload.extract;
+
+        const img = document.getElementById("photo");
+        const src = (data.originalimage && data.originalimage.source) || (data.thumbnail && data.thumbnail.source) || "";
+        img.src = src;
+        img.alt = lastPayload.title;
+        img.style.display = src ? "block" : "none";
+
+        const wikiUrl = (data.content_urls && data.content_urls.desktop && data.content_urls.desktop.page) || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(term)}`;
+        document.getElementById("wikiLink").href = wikiUrl;
+
+        const vtt = buildVTT(lastPayload.title, lastPayload.extract);
+        document.getElementById("vttCue").textContent = vtt.split("\n\n")[1]?.replace(/^.*\n/, "") || lastPayload.extract;
+      } catch (err) {
+        document.getElementById("title").textContent = term;
+        document.getElementById("desc").textContent = "Résultat introuvable dans cette langue.";
+        document.getElementById("extract").textContent = "Essaie un autre nom d'espèce ou change la langue (FR / EN / ES / DE / JA).";
+        document.getElementById("photo").style.display = "none";
+      }
+    }
+
+    document.getElementById("voiceBtn").addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(`${lastPayload.title}. ${lastPayload.extract}`);
+      utter.lang = "fr-FR";
+      window.speechSynthesis.speak(utter);
+    });
+
+    document.getElementById("vttBtn").addEventListener("click", () => {
+      const vtt = buildVTT(lastPayload.title || "Animal", lastPayload.extract);
+      const blob = new Blob([vtt], { type: "text/vtt;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "planete-animale.vtt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    searchBtn.addEventListener("click", () => fetchAnimal(queryInput.value));
+    queryInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") fetchAnimal(queryInput.value);
+    });
+    langSelect.addEventListener("change", () => fetchAnimal(queryInput.value || TAXA[0].sample));
+
+    renderGroups();
+    queryInput.value = TAXA[0].sample;
+    fetchAnimal(TAXA[0].sample);
+  </script>
+</body>
+</html>
